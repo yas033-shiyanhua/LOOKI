@@ -4,6 +4,7 @@ import UIKit
 @MainActor
 final class CreateJourneyDraft: ObservableObject {
     enum Step {
+        case kind
         case name
         case template
         case ratio
@@ -11,7 +12,8 @@ final class CreateJourneyDraft: ObservableObject {
         case overlay
     }
 
-    @Published var step: Step = .name
+    @Published var step: Step = .kind
+    @Published var kind: JourneyKind = .photo
     @Published var name = ""
     @Published var template: JourneyTemplate = .custom
     @Published var aspectRatio: JourneyAspectRatio = .threeFour

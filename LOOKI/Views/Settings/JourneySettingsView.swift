@@ -16,6 +16,7 @@ struct JourneySettingsView: View {
                 Form {
                     Section("Journey") {
                         TextField("Name", text: $name)
+                        LabeledContent("Type", value: journey.kind.rawValue)
                         Picker("Template", selection: $template) {
                             ForEach(JourneyTemplate.allCases) { template in
                                 Text(template.rawValue).tag(template)
@@ -25,14 +26,14 @@ struct JourneySettingsView: View {
                         LabeledContent("Created", value: journey.createdAt.formatted(date: .abbreviated, time: .omitted))
                     }
 
-                    Section("Overlay") {
+                    Section("Guide") {
                         Picker("Guide", selection: $overlay.type) {
                             ForEach(OverlayGuideType.allCases) { type in
                                 Text(type.rawValue).tag(type)
                             }
                         }
                         Slider(value: $overlay.opacity, in: 0.15...1) {
-                            Text("Opacity")
+                            Text("Brightness")
                         }
                         Slider(value: $overlay.size.width, in: 0.2...0.95) {
                             Text("Width")
@@ -41,7 +42,7 @@ struct JourneySettingsView: View {
                             Text("Height")
                         }
                         Slider(value: $overlay.rotation, in: -45...45) {
-                            Text("Rotation")
+                            Text("Turn")
                         }
                     }
 
@@ -123,7 +124,7 @@ private struct WeekdayPicker: View {
     ]
 
     var body: some View {
-        HStack {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 42), spacing: 8)], alignment: .leading, spacing: 8) {
             ForEach(days, id: \.0) { day in
                 Button {
                     if selectedWeekdays.contains(day.0) {
@@ -134,7 +135,7 @@ private struct WeekdayPicker: View {
                 } label: {
                     Text(day.1)
                         .font(.caption.weight(.semibold))
-                        .frame(width: 38, height: 34)
+                        .frame(maxWidth: .infinity, minHeight: 34)
                         .background(selectedWeekdays.contains(day.0) ? Color.black : Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 8))
                         .foregroundStyle(selectedWeekdays.contains(day.0) ? .white : .primary)
                 }

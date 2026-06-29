@@ -39,18 +39,8 @@ struct CaptureView: View {
                 captureFrameLayer(frame: captureFrame)
 
                 if previewImage == nil {
-                    OverlayGuideView(settings: activeOverlaySettings, isEditing: isGuideEditing) { next in
-                        activeOverlaySettings = next
-                    } onEnded: { final in
-                        activeOverlaySettings = final
-                        onOverlayChanged?(final)
-                    }
-                    .frame(width: captureFrame.width, height: captureFrame.height)
-                    .position(x: captureFrame.midX, y: captureFrame.midY)
+                    guideLayer(frame: captureFrame)
                 }
-
-                zoomLabel
-                    .padding(.bottom, max(proxy.safeAreaInsets.bottom, 12) + 116)
 
                 VStack(spacing: 0) {
                     topBar
@@ -60,6 +50,9 @@ struct CaptureView: View {
                     guideModeBar
                         .padding(.top, 10)
                         .padding(.horizontal, 16)
+
+                    zoomLabel
+                        .padding(.top, 8)
 
                     Spacer()
 
@@ -148,6 +141,10 @@ struct CaptureView: View {
                 .accessibilityLabel("Cancel")
 
                 Spacer()
+
+                if previewImage == nil && isGuideEditing {
+                    addGuideMenu
+                }
             }
 
             Text(aspectRatio.rawValue)
@@ -156,6 +153,34 @@ struct CaptureView: View {
                 .padding(.vertical, 7)
                 .background(.black.opacity(0.35), in: Capsule())
         }
+    }
+
+    private var addGuideMenu: some View {
+        Menu {
+            Button {
+                addSecondaryGuide(.head)
+            } label: {
+                Label("Head", systemImage: "oval")
+            }
+
+            Button {
+                addSecondaryGuide(.halfBody)
+            } label: {
+                Label("Half Body", systemImage: "person.crop.rectangle")
+            }
+
+            Button {
+                addSecondaryGuide(.fullBody)
+            } label: {
+                Label("Full Body", systemImage: "figure.stand")
+            }
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 17, weight: .semibold))
+                .frame(width: 42, height: 42)
+                .background(.black.opacity(0.35), in: Circle())
+        }
+        .accessibilityLabel("Add Guide")
     }
 
     @ViewBuilder
@@ -267,17 +292,13 @@ struct CaptureView: View {
     @ViewBuilder
     private var zoomLabel: some View {
         if previewImage == nil && isCameraZooming {
-            VStack {
-                Spacer()
-                Text(formattedZoomFactor)
-                    .font(.footnote.weight(.semibold))
-                    .monospacedDigit()
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .background(.black.opacity(0.42), in: Capsule())
-                    .foregroundStyle(.white)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Text(formattedZoomFactor)
+                .font(.footnote.weight(.semibold))
+                .monospacedDigit()
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(.black.opacity(0.42), in: Capsule())
+                .foregroundStyle(.white)
             .allowsHitTesting(false)
         }
     }
@@ -288,6 +309,64 @@ struct CaptureView: View {
             return "\(Int(rounded))x"
         }
         return String(format: "%.1fx", rounded)
+    }
+
+    private func guideLayer(frame: CGRect) -> some View {
+        ZStack {
+            OverlayGuideView(settings: activeOverlaySettings, isEditing: isGuideEditing) { next in
+                activeOverlaySettings = next
+            } onEnded: { final in
+                activeOverlaySettings = final
+                onOverlayChanged?(final)
+            }
+
+            ForEach(activeOverlaySettings.secondaryGuides) { guide in
+                OverlayGuideView(settings: guide.overlaySettings, isEditing: isGuideEditing) { next in
+                    updateSecondaryGuide(guide.id, with: next, shouldSave: false)
+                } onEnded: { final in
+                    updateSecondaryGuide(guide.id, with: final, shouldSave: true)
+                }
+            }
+        }
+        .frame(width: frame.width, height: frame.height)
+        .position(x: frame.midX, y: frame.midY)
+    }
+
+    private func addSecondaryGuide(_ type: OverlayGuideType) {
+        let guideCount = activeOverlaySettings.secondaryGuides.count
+        let xOffset = Double((guideCount % 3) - 1) * 0.12
+        let yOffset = Double((guideCount / 3) % 3 - 1) * 0.09
+        let guide = SecondaryGuideSettings(
+            type: type,
+            position: NormalizedPoint(
+                x: min(max(0.5 + xOffset, 0.15), 0.85),
+                y: min(max(0.5 + yOffset, 0.15), 0.85)
+            ),
+            size: defaultSecondaryGuideSize(for: type)
+        )
+
+        activeOverlaySettings.secondaryGuides.append(guide)
+        onOverlayChanged?(activeOverlaySettings)
+    }
+
+    private func defaultSecondaryGuideSize(for type: OverlayGuideType) -> NormalizedSize {
+        switch type {
+        case .fullBody:
+            NormalizedSize(width: 0.16, height: 0.24)
+        case .halfBody:
+            NormalizedSize(width: 0.22, height: 0.18)
+        case .head:
+            NormalizedSize(width: 0.18, height: 0.14)
+        }
+    }
+
+    private func updateSecondaryGuide(_ id: UUID, with settings: OverlaySettings, shouldSave: Bool) {
+        guard let index = activeOverlaySettings.secondaryGuides.firstIndex(where: { $0.id == id }) else { return }
+        activeOverlaySettings.secondaryGuides[index] = activeOverlaySettings.secondaryGuides[index].updated(from: settings)
+
+        if shouldSave {
+            onOverlayChanged?(activeOverlaySettings)
+        }
     }
 
     private func captureFrameRect(in size: CGSize) -> CGRect {
