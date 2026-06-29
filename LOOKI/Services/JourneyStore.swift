@@ -7,6 +7,7 @@ final class JourneyStore: ObservableObject {
     @Published var lastError: String?
 
     private let imageStore = ImageFileStore()
+    private let mediaStore = MediaFileStore()
     private let fileName = "journeys.json"
 
     private var storeURL: URL {
@@ -36,7 +37,7 @@ final class JourneyStore: ObservableObject {
         let journeyID = UUID()
         let captureID = UUID()
         let imageFileName = try imageStore.save(anchorImage, journeyID: journeyID, captureID: captureID)
-        let anchor = JourneyCapture(id: captureID, imageFileName: imageFileName, isAnchor: true)
+        let anchor = JourneyCapture(id: captureID, imageFileName: imageFileName, mediaKind: .photo, isAnchor: true)
         let journey = Journey(
             id: journeyID,
             kind: .photo,
@@ -63,24 +64,61 @@ final class JourneyStore: ObservableObject {
         return journey
     }
 
-    func addCapture(to journeyID: UUID, image: UIImage) throws {
+    func addCapture(to journeyID: UUID, image: UIImage, originalSoundURL: URL? = nil) throws {
         guard let index = journeys.firstIndex(where: { $0.id == journeyID }) else { return }
         let captureID = UUID()
         let fileName = try imageStore.save(image, journeyID: journeyID, captureID: captureID)
-        journeys[index].captures.append(JourneyCapture(id: captureID, imageFileName: fileName, isAnchor: false))
+        let originalSoundFileName = try originalSoundURL.map {
+            try mediaStore.save($0, journeyID: journeyID, captureID: UUID(), preferredExtension: "m4a")
+        }
+        journeys[index].captures.append(
+            JourneyCapture(
+                id: captureID,
+                imageFileName: fileName,
+                mediaKind: .photo,
+                originalSoundFileName: originalSoundFileName,
+                isAnchor: false
+            )
+        )
         try save()
     }
 
-    func replaceCapture(_ captureID: UUID, in journeyID: UUID, with image: UIImage) throws {
+    func replaceCapture(_ captureID: UUID, in journeyID: UUID, with image: UIImage, originalSoundURL: URL? = nil) throws {
         guard let journeyIndex = journeys.firstIndex(where: { $0.id == journeyID }),
               let captureIndex = journeys[journeyIndex].captures.firstIndex(where: { $0.id == captureID }) else { return }
         let oldFile = journeys[journeyIndex].captures[captureIndex].imageFileName
+        let oldOriginalSoundFile = journeys[journeyIndex].captures[captureIndex].originalSoundFileName
         let fileName = try imageStore.save(image, journeyID: journeyID, captureID: captureID)
+        let originalSoundFileName = try originalSoundURL.map {
+            try mediaStore.save($0, journeyID: journeyID, captureID: UUID(), preferredExtension: "m4a")
+        }
         if let oldFile {
             imageStore.delete(fileName: oldFile)
         }
+        if let oldOriginalSoundFile {
+            mediaStore.delete(fileName: oldOriginalSoundFile)
+        }
         journeys[journeyIndex].captures[captureIndex].imageFileName = fileName
+        journeys[journeyIndex].captures[captureIndex].mediaKind = .photo
+        journeys[journeyIndex].captures[captureIndex].originalSoundFileName = originalSoundFileName
         journeys[journeyIndex].captures[captureIndex].date = Date()
+        try save()
+    }
+
+    func addMediaCapture(to journeyID: UUID, mediaURL: URL, mediaKind: CaptureMediaKind, thumbnail: UIImage? = nil) throws {
+        guard let index = journeys.firstIndex(where: { $0.id == journeyID }) else { return }
+        let captureID = UUID()
+        let mediaFileName = try mediaStore.save(mediaURL, journeyID: journeyID, captureID: captureID)
+        let imageFileName = try thumbnail.map { try imageStore.save($0, journeyID: journeyID, captureID: captureID) }
+        journeys[index].captures.append(
+            JourneyCapture(
+                id: captureID,
+                imageFileName: imageFileName,
+                mediaFileName: mediaFileName,
+                mediaKind: mediaKind,
+                isAnchor: false
+            )
+        )
         try save()
     }
 
@@ -91,6 +129,12 @@ final class JourneyStore: ObservableObject {
         journeys[journeyIndex].captures.remove(at: captureIndex)
         if let imageFileName = capture.imageFileName {
             imageStore.delete(fileName: imageFileName)
+        }
+        if let mediaFileName = capture.mediaFileName {
+            mediaStore.delete(fileName: mediaFileName)
+        }
+        if let originalSoundFileName = capture.originalSoundFileName {
+            mediaStore.delete(fileName: originalSoundFileName)
         }
         try save()
     }
@@ -118,6 +162,8 @@ final class JourneyStore: ObservableObject {
     func deleteJourney(_ journeyID: UUID) throws {
         guard let index = journeys.firstIndex(where: { $0.id == journeyID }) else { return }
         journeys[index].captures.compactMap(\.imageFileName).forEach { imageStore.delete(fileName: $0) }
+        journeys[index].captures.compactMap(\.mediaFileName).forEach { mediaStore.delete(fileName: $0) }
+        journeys[index].captures.compactMap(\.originalSoundFileName).forEach { mediaStore.delete(fileName: $0) }
         journeys.remove(at: index)
         ReminderScheduler().cancel(for: journeyID)
         try save()
@@ -131,6 +177,16 @@ final class JourneyStore: ObservableObject {
     func imageURL(for capture: JourneyCapture) -> URL? {
         guard let imageFileName = capture.imageFileName else { return nil }
         return imageStore.url(for: imageFileName)
+    }
+
+    func mediaURL(for capture: JourneyCapture) -> URL? {
+        guard let mediaFileName = capture.mediaFileName else { return nil }
+        return mediaStore.url(for: mediaFileName)
+    }
+
+    func originalSoundURL(for capture: JourneyCapture) -> URL? {
+        guard let originalSoundFileName = capture.originalSoundFileName else { return nil }
+        return mediaStore.url(for: originalSoundFileName)
     }
 
     func journey(with id: UUID) -> Journey? {

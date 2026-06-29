@@ -19,7 +19,7 @@ struct JourneySettingsView: View {
                         LabeledContent("Type", value: journey.kind.rawValue)
                         Picker("Template", selection: $template) {
                             ForEach(JourneyTemplate.allCases) { template in
-                                Text(template.rawValue).tag(template)
+                                Text(template.title).tag(template)
                             }
                         }
                         LabeledContent("Aspect Ratio", value: journey.aspectRatio.rawValue)

@@ -32,6 +32,15 @@ enum JourneyTemplate: String, CaseIterable, Codable, Identifiable {
 
     var id: String { rawValue }
 
+    var title: String {
+        switch self {
+        case .coffee:
+            "Travel"
+        default:
+            rawValue
+        }
+    }
+
     var symbolName: String {
         switch self {
         case .baby: "figure.and.child.holdinghands"
@@ -40,7 +49,7 @@ enum JourneyTemplate: String, CaseIterable, Codable, Identifiable {
         case .couple: "heart"
         case .parents: "person.2"
         case .house: "house"
-        case .coffee: "cup.and.saucer"
+        case .coffee: "airplane"
         case .custom: "square.and.pencil"
         }
     }
@@ -231,17 +240,38 @@ struct ReminderSettings: Codable, Hashable {
     )
 }
 
+enum CaptureMediaKind: String, Codable, Hashable {
+    case photo
+    case video
+    case voice
+}
+
 struct JourneyCapture: Identifiable, Codable, Hashable {
     var id: UUID
     var date: Date
     var imageFileName: String?
+    var mediaFileName: String?
+    var mediaKind: CaptureMediaKind?
+    var originalSoundFileName: String?
     var isAnchor: Bool
     var note: String?
 
-    init(id: UUID = UUID(), date: Date = Date(), imageFileName: String? = nil, isAnchor: Bool, note: String? = nil) {
+    init(
+        id: UUID = UUID(),
+        date: Date = Date(),
+        imageFileName: String? = nil,
+        mediaFileName: String? = nil,
+        mediaKind: CaptureMediaKind? = nil,
+        originalSoundFileName: String? = nil,
+        isAnchor: Bool,
+        note: String? = nil
+    ) {
         self.id = id
         self.date = date
         self.imageFileName = imageFileName
+        self.mediaFileName = mediaFileName
+        self.mediaKind = mediaKind
+        self.originalSoundFileName = originalSoundFileName
         self.isAnchor = isAnchor
         self.note = note
     }

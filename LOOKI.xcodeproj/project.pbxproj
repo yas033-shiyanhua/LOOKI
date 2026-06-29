@@ -31,6 +31,7 @@
 		B00100000000000000000022 /* Models/Quote.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000022 /* Models/Quote.swift */; };
 		B00100000000000000000023 /* Services/QuoteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000023 /* Services/QuoteService.swift */; };
 		B00100000000000000000024 /* Resources/looki_quotes_approved_50.json in Resources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000024 /* Resources/looki_quotes_approved_50.json */; };
+		B00100000000000000000026 /* Services/MediaFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000026 /* Services/MediaFileStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -59,6 +60,7 @@
 		A00100000000000000000023 /* Services/QuoteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/QuoteService.swift; sourceTree = "<group>"; };
 		A00100000000000000000024 /* Resources/looki_quotes_approved_50.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Resources/looki_quotes_approved_50.json; sourceTree = "<group>"; };
 		A00100000000000000000025 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A00100000000000000000026 /* Services/MediaFileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/MediaFileStore.swift; sourceTree = "<group>"; };
 		A00100000000000000000099 /* LOOKI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LOOKI.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -95,6 +97,7 @@
 				A00100000000000000000007 /* Services/ReminderScheduler.swift */,
 				A00100000000000000000008 /* Services/TimelapseExporter.swift */,
 				A00100000000000000000023 /* Services/QuoteService.swift */,
+				A00100000000000000000026 /* Services/MediaFileStore.swift */,
 				A00100000000000000000009 /* ViewModels/CreateJourneyDraft.swift */,
 				A00100000000000000000010 /* Views/Components/PrimaryButton.swift */,
 				A00100000000000000000011 /* Views/Components/RatioFrame.swift */,
@@ -200,6 +203,7 @@
 				B00100000000000000000007 /* Services/ReminderScheduler.swift in Sources */,
 				B00100000000000000000008 /* Services/TimelapseExporter.swift in Sources */,
 				B00100000000000000000023 /* Services/QuoteService.swift in Sources */,
+				B00100000000000000000026 /* Services/MediaFileStore.swift in Sources */,
 				B00100000000000000000009 /* ViewModels/CreateJourneyDraft.swift in Sources */,
 				B00100000000000000000010 /* Views/Components/PrimaryButton.swift in Sources */,
 				B00100000000000000000011 /* Views/Components/RatioFrame.swift in Sources */,

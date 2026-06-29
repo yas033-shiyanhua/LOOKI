@@ -10,16 +10,20 @@ struct CaptureView: View {
     let overlaySettings: OverlaySettings?
     var isAnchorSetup = false
     var onOverlayChanged: ((OverlaySettings) -> Void)? = nil
-    var onCapture: (UIImage) -> Void
+    var onCapture: (UIImage, URL?) -> Void
 
     @StateObject private var camera = CameraManager()
+    @StateObject private var originalSoundRecorder = PhotoOriginalSoundRecorder()
     @State private var previewImage: UIImage?
+    @State private var previewOriginalSoundURL: URL?
     @State private var activeOverlaySettings = OverlaySettings.standard
     @State private var isGuideEditing = false
     @State private var lastCaptureFrame = CGRect.zero
     @State private var lastViewSize = CGSize.zero
     @State private var zoomGestureStartFactor: CGFloat?
     @State private var isCameraZooming = false
+    @State private var draggingSecondaryGuideID: UUID?
+    @State private var isDraggingSecondaryGuideOverTrash = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -40,6 +44,10 @@ struct CaptureView: View {
 
                 if previewImage == nil {
                     guideLayer(frame: captureFrame)
+                }
+
+                if previewImage == nil && isGuideEditing && draggingSecondaryGuideID != nil {
+                    deleteGuideDropTarget(frame: captureFrame)
                 }
 
                 VStack(spacing: 0) {
@@ -85,6 +93,7 @@ struct CaptureView: View {
                 return
             }
             previewImage = image.cropped(to: lastCaptureFrame, in: lastViewSize, fallbackAspectRatio: aspectRatio)
+            previewOriginalSoundURL = originalSoundRecorder.recordedURL
         }
         .onReceive(camera.$authorizationStatus) { status in
             if status == .authorized {
@@ -228,6 +237,7 @@ struct CaptureView: View {
             if previewImage != nil {
                 Button("Retake") {
                     previewImage = nil
+                    previewOriginalSoundURL = nil
                     camera.resetCapture()
                     camera.start()
                 }
@@ -239,7 +249,7 @@ struct CaptureView: View {
                 Button {
                     if let previewImage {
                         onOverlayChanged?(activeOverlaySettings)
-                        onCapture(previewImage)
+                        onCapture(previewImage, previewOriginalSoundURL)
                     }
                 } label: {
                     Label("Use Photo", systemImage: "checkmark")
@@ -254,6 +264,7 @@ struct CaptureView: View {
                 Button {
                     lastCaptureFrame = captureFrame
                     lastViewSize = viewSize
+                    originalSoundRecorder.recordShortClip()
                     camera.capturePhoto()
                 } label: {
                     Circle()
@@ -325,6 +336,15 @@ struct CaptureView: View {
                     updateSecondaryGuide(guide.id, with: next, shouldSave: false)
                 } onEnded: { final in
                     updateSecondaryGuide(guide.id, with: final, shouldSave: true)
+                } onDragChanged: { next in
+                    draggingSecondaryGuideID = guide.id
+                    isDraggingSecondaryGuideOverTrash = isInDeleteTarget(next.position)
+                } onDragEnded: { final in
+                    if isInDeleteTarget(final.position) {
+                        deleteSecondaryGuide(guide.id)
+                    }
+                    draggingSecondaryGuideID = nil
+                    isDraggingSecondaryGuideOverTrash = false
                 }
             }
         }
@@ -347,6 +367,35 @@ struct CaptureView: View {
 
         activeOverlaySettings.secondaryGuides.append(guide)
         onOverlayChanged?(activeOverlaySettings)
+    }
+
+    private func deleteSecondaryGuide(_ id: UUID) {
+        activeOverlaySettings.secondaryGuides.removeAll { $0.id == id }
+        onOverlayChanged?(activeOverlaySettings)
+    }
+
+    private func isInDeleteTarget(_ position: NormalizedPoint) -> Bool {
+        position.x > 0.32 && position.x < 0.68 && position.y > 0.78
+    }
+
+    private func deleteGuideDropTarget(frame: CGRect) -> some View {
+        let isActive = isDraggingSecondaryGuideOverTrash
+
+        return VStack(spacing: 6) {
+            Image(systemName: isActive ? "trash.fill" : "trash")
+                .font(.system(size: 22, weight: .semibold))
+
+            Text(isActive ? "Release to delete" : "Drag here to delete")
+                .font(.caption2.weight(.semibold))
+        }
+        .foregroundStyle(isActive ? .white : .white.opacity(0.86))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(isActive ? Color.red.opacity(0.92) : Color.black.opacity(0.42), in: Capsule())
+        .scaleEffect(isActive ? 1.06 : 1)
+        .animation(.easeOut(duration: 0.16), value: isActive)
+        .position(x: frame.midX, y: frame.maxY - 132)
+        .allowsHitTesting(false)
     }
 
     private func defaultSecondaryGuideSize(for type: OverlayGuideType) -> NormalizedSize {
@@ -428,6 +477,56 @@ private struct PermissionBlockedView: View {
     }
 }
 
+@MainActor
+private final class PhotoOriginalSoundRecorder: NSObject, ObservableObject, AVAudioRecorderDelegate {
+    @Published private(set) var recordedURL: URL?
+    private var recorder: AVAudioRecorder?
+
+    func recordShortClip() {
+        recordedURL = nil
+        AVAudioSession.sharedInstance().requestRecordPermission { [weak self] isAllowed in
+            Task { @MainActor in
+                guard let self, isAllowed else { return }
+                self.startRecording()
+            }
+        }
+    }
+
+    private func startRecording() {
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+            try session.setActive(true)
+
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent("looki-original-sound-\(UUID().uuidString).m4a")
+            let settings: [String: Any] = [
+                AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
+                AVSampleRateKey: 44_100,
+                AVNumberOfChannelsKey: 1,
+                AVEncoderAudioQualityKey: AVAudioQuality.medium.rawValue
+            ]
+
+            let recorder = try AVAudioRecorder(url: url, settings: settings)
+            recorder.delegate = self
+            recorder.record(forDuration: 1.4)
+            self.recorder = recorder
+            recordedURL = url
+        } catch {
+            recordedURL = nil
+        }
+    }
+
+    nonisolated func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) {
+        Task { @MainActor in
+            if !flag {
+                recordedURL = nil
+            }
+            self.recorder = nil
+        }
+    }
+}
+
 enum CaptureFlowMode {
     case continueJourney
     case replaceCapture(UUID)
@@ -449,13 +548,13 @@ struct CaptureFlowView: View {
                 onOverlayChanged: { overlay in
                     try? store.updateOverlay(overlay, for: journeyID)
                 },
-                onCapture: { image in
+                onCapture: { image, originalSoundURL in
                     do {
                         switch mode {
                         case .continueJourney:
-                            try store.addCapture(to: journeyID, image: image)
+                            try store.addCapture(to: journeyID, image: image, originalSoundURL: originalSoundURL)
                         case .replaceCapture(let captureID):
-                            try store.replaceCapture(captureID, in: journeyID, with: image)
+                            try store.replaceCapture(captureID, in: journeyID, with: image, originalSoundURL: originalSoundURL)
                         }
                         dismiss()
                     } catch {
@@ -465,6 +564,147 @@ struct CaptureFlowView: View {
             )
         } else {
             Text("Journey not found")
+        }
+    }
+}
+
+struct VideoCaptureFlowView: View {
+    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var store: JourneyStore
+    let journeyID: UUID
+
+    var body: some View {
+        VideoCaptureView { videoURL in
+            do {
+                try store.addMediaCapture(
+                    to: journeyID,
+                    mediaURL: videoURL,
+                    mediaKind: .video,
+                    thumbnail: UIImage.videoThumbnail(from: videoURL)
+                )
+                dismiss()
+            } catch {
+                store.lastError = "LOOKI could not save that video."
+            }
+        }
+    }
+}
+
+struct VideoCaptureView: View {
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var camera = CameraManager()
+    @State private var previewVideoURL: URL?
+    var onUseVideo: (URL) -> Void
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack {
+                Color.black.ignoresSafeArea()
+
+                #if targetEnvironment(simulator)
+                SimulatorCameraPlaceholder()
+                    .ignoresSafeArea()
+                #else
+                if camera.authorizationStatus == .authorized {
+                    CameraPreview(session: camera.session)
+                        .ignoresSafeArea()
+                } else {
+                    PermissionBlockedView()
+                }
+                #endif
+
+                VStack {
+                    HStack {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 16, weight: .semibold))
+                                .frame(width: 42, height: 42)
+                                .background(.black.opacity(0.35), in: Circle())
+                        }
+                        .accessibilityLabel("Cancel")
+
+                        Spacer()
+                    }
+                    .padding(.top, proxy.safeAreaInsets.top + 8)
+                    .padding(.horizontal, 16)
+
+                    Spacer()
+
+                    videoControls
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, max(proxy.safeAreaInsets.bottom, 12) + 10)
+                }
+            }
+        }
+        .foregroundStyle(.white)
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
+        .onAppear {
+            if camera.authorizationStatus == .notDetermined {
+                camera.requestPermission()
+            }
+            camera.configure()
+        }
+        .onDisappear {
+            camera.stop()
+        }
+        .onReceive(camera.$recordedVideoURL) { url in
+            previewVideoURL = url
+        }
+        .onReceive(camera.$authorizationStatus) { status in
+            if status == .authorized {
+                camera.configure()
+            }
+        }
+    }
+
+    private var videoControls: some View {
+        HStack {
+            if let previewVideoURL {
+                Button("Retake") {
+                    try? FileManager.default.removeItem(at: previewVideoURL)
+                    self.previewVideoURL = nil
+                    camera.resetCapture()
+                }
+                .buttonStyle(.bordered)
+                .tint(.white)
+
+                Spacer()
+
+                Button {
+                    onUseVideo(previewVideoURL)
+                } label: {
+                    Label("Use Video", systemImage: "checkmark")
+                        .font(.headline)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.white)
+                .foregroundStyle(.black)
+            } else {
+                Spacer()
+
+                Button {
+                    if camera.isRecordingVideo {
+                        camera.stopVideoRecording()
+                    } else {
+                        camera.startVideoRecording()
+                    }
+                } label: {
+                    Circle()
+                        .fill(camera.isRecordingVideo ? Color.red : Color.white)
+                        .frame(width: 80, height: 80)
+                        .overlay {
+                            Circle()
+                                .stroke(.white.opacity(camera.isRecordingVideo ? 0.6 : 0), lineWidth: 4)
+                                .padding(7)
+                        }
+                }
+                .accessibilityLabel(camera.isRecordingVideo ? "Stop Recording" : "Record Video")
+
+                Spacer()
+            }
         }
     }
 }

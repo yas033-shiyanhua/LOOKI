@@ -4,12 +4,15 @@ import UIKit
 final class CameraManager: NSObject, ObservableObject {
     @Published private(set) var authorizationStatus = AVCaptureDevice.authorizationStatus(for: .video)
     @Published private(set) var capturedImage: UIImage?
+    @Published private(set) var recordedVideoURL: URL?
     @Published private(set) var errorMessage: String?
     @Published private(set) var zoomFactor: CGFloat = 1
     @Published private(set) var maximumZoomFactor: CGFloat = 1
+    @Published private(set) var isRecordingVideo = false
 
     let session = AVCaptureSession()
     private let output = AVCapturePhotoOutput()
+    private let movieOutput = AVCaptureMovieFileOutput()
     private let sessionQueue = DispatchQueue(label: "looki.camera.session")
     private var cameraPosition: AVCaptureDevice.Position = .back
     private var activeVideoDevice: AVCaptureDevice?
@@ -50,6 +53,14 @@ final class CameraManager: NSObject, ObservableObject {
                 if self.session.canAddOutput(self.output) {
                     self.session.addOutput(self.output)
                 }
+                if let microphone = AVCaptureDevice.default(for: .audio),
+                   let audioInput = try? AVCaptureDeviceInput(device: microphone),
+                   self.session.canAddInput(audioInput) {
+                    self.session.addInput(audioInput)
+                }
+                if self.session.canAddOutput(self.movieOutput) {
+                    self.session.addOutput(self.movieOutput)
+                }
                 self.session.commitConfiguration()
                 self.updateZoomLimits(for: camera)
                 self.start()
@@ -85,8 +96,33 @@ final class CameraManager: NSObject, ObservableObject {
         output.capturePhoto(with: settings, delegate: self)
     }
 
+    func startVideoRecording() {
+        AVAudioSession.sharedInstance().requestRecordPermission { [weak self] _ in
+            self?.sessionQueue.async {
+                guard let self, !self.movieOutput.isRecording else { return }
+                self.updateMovieOutputOrientation()
+                let url = FileManager.default.temporaryDirectory
+                    .appendingPathComponent("looki-video-\(UUID().uuidString).mov")
+                try? FileManager.default.removeItem(at: url)
+                self.movieOutput.startRecording(to: url, recordingDelegate: self)
+                DispatchQueue.main.async {
+                    self.recordedVideoURL = nil
+                    self.isRecordingVideo = true
+                }
+            }
+        }
+    }
+
+    func stopVideoRecording() {
+        sessionQueue.async {
+            guard self.movieOutput.isRecording else { return }
+            self.movieOutput.stopRecording()
+        }
+    }
+
     func resetCapture() {
         capturedImage = nil
+        recordedVideoURL = nil
     }
 
     func setZoomFactor(_ factor: CGFloat) {
@@ -116,6 +152,21 @@ final class CameraManager: NSObject, ObservableObject {
             let portraitPhotoRotationAngle: CGFloat = 270
             if connection.isVideoRotationAngleSupported(portraitPhotoRotationAngle) {
                 connection.videoRotationAngle = portraitPhotoRotationAngle
+            }
+        } else if connection.isVideoOrientationSupported {
+            connection.videoOrientation = .portrait
+        }
+        if connection.isVideoMirroringSupported {
+            connection.isVideoMirrored = false
+        }
+    }
+
+    private func updateMovieOutputOrientation() {
+        guard let connection = movieOutput.connection(with: .video) else { return }
+        if #available(iOS 17.0, *) {
+            let portraitVideoRotationAngle: CGFloat = 90
+            if connection.isVideoRotationAngleSupported(portraitVideoRotationAngle) {
+                connection.videoRotationAngle = portraitVideoRotationAngle
             }
         } else if connection.isVideoOrientationSupported {
             connection.videoOrientation = .portrait
@@ -160,6 +211,24 @@ extension CameraManager: AVCapturePhotoCaptureDelegate {
 
         DispatchQueue.main.async {
             self.capturedImage = normalizedImage
+        }
+    }
+}
+
+extension CameraManager: AVCaptureFileOutputRecordingDelegate {
+    func fileOutput(
+        _ output: AVCaptureFileOutput,
+        didFinishRecordingTo outputFileURL: URL,
+        from connections: [AVCaptureConnection],
+        error: Error?
+    ) {
+        DispatchQueue.main.async {
+            self.isRecordingVideo = false
+            if error != nil {
+                self.errorMessage = "LOOKI could not record that video."
+                return
+            }
+            self.recordedVideoURL = outputFileURL
         }
     }
 }

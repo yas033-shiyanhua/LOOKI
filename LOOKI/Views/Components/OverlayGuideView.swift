@@ -5,6 +5,8 @@ struct OverlayGuideView: View {
     var isEditing = false
     var onChanged: ((OverlaySettings) -> Void)?
     var onEnded: ((OverlaySettings) -> Void)?
+    var onDragChanged: ((OverlaySettings) -> Void)?
+    var onDragEnded: ((OverlaySettings) -> Void)?
     @State private var gestureStartSize: NormalizedSize?
     @State private var gestureSettings: OverlaySettings?
     @State private var isDragging = false
@@ -77,10 +79,13 @@ struct OverlayGuideView: View {
                 )
                 gestureSettings = next
                 onChanged?(next)
+                onDragChanged?(next)
             }
             .onEnded { _ in
+                let final = gestureSettings ?? settings
                 isDragging = false
-                onEnded?(gestureSettings ?? settings)
+                onEnded?(final)
+                onDragEnded?(final)
                 gestureSettings = nil
             }
     }

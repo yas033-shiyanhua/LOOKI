@@ -26,6 +26,10 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>LOOKI uses the camera to capture Journey photos.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>LOOKI uses your location only when you choose to add it to a timestamp.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>LOOKI uses the microphone only when you choose to record a voice for your video.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>LOOKI can save videos to Photos.</string>
 	<key>UIApplicationSceneManifest</key>

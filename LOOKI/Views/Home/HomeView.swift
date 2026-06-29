@@ -25,12 +25,14 @@ struct HomeView: View {
                             }
                         }
 
-                        Section("Journeys") {
-                            ForEach(store.journeys) { journey in
-                                NavigationLink {
-                                    JourneyTimelineView(journeyID: journey.id)
-                                } label: {
-                                    JourneyRow(journey: journey)
+                        ForEach(journeySections) { section in
+                            Section(section.title) {
+                                ForEach(section.journeys) { journey in
+                                    NavigationLink {
+                                        JourneyTimelineView(journeyID: journey.id)
+                                    } label: {
+                                        JourneyRow(journey: journey)
+                                    }
                                 }
                             }
                         }
@@ -70,6 +72,27 @@ struct HomeView: View {
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
+
+    private var journeySections: [JourneySection] {
+        let photoSections = JourneyTemplate.allCases.compactMap { template -> JourneySection? in
+            let journeys = store.journeys.filter { $0.kind == .photo && $0.template == template }
+            guard !journeys.isEmpty else { return nil }
+            return JourneySection(id: "photo-\(template.id)", title: template.title, journeys: journeys)
+        }
+
+        let videoJourneys = store.journeys.filter { $0.kind == .video }
+        let voiceJourneys = store.journeys.filter { $0.kind == .voice }
+
+        return photoSections
+            + [JourneySection(id: "video", title: "Video", journeys: videoJourneys)].filter { !$0.journeys.isEmpty }
+            + [JourneySection(id: "voice", title: "Voice", journeys: voiceJourneys)].filter { !$0.journeys.isEmpty }
+    }
+}
+
+private struct JourneySection: Identifiable {
+    let id: String
+    let title: String
+    let journeys: [Journey]
 }
 
 private struct ContinueJourneyRow: View {

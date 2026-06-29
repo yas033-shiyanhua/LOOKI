@@ -29,11 +29,19 @@ struct CreateJourneyFlowView: View {
                     }
                 }
             }
-            .navigationTitle("Create Journey")
+            .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    if draft.step == .kind {
+                        Button("Cancel") { dismiss() }
+                    } else {
+                        Button {
+                            goBack()
+                        } label: {
+                            Label("Back", systemImage: "chevron.left")
+                        }
+                    }
                 }
             }
             .alert("Could not save Journey", isPresented: .constant(errorMessage != nil)) {
@@ -43,6 +51,36 @@ struct CreateJourneyFlowView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func goBack() {
+        switch draft.step {
+        case .kind:
+            dismiss()
+        case .template:
+            draft.step = .kind
+        case .name:
+            draft.step = draft.kind == .photo ? .template : .kind
+        case .ratio:
+            draft.step = .name
+        case .anchor:
+            draft.step = .ratio
+        case .overlay:
+            draft.step = .anchor
+        }
+    }
+
+    private var navigationTitle: String {
+        switch draft.step {
+        case .kind:
+            "Choose Type"
+        case .name:
+            "Name Journey"
+        case .template:
+            "Choose Category"
+        default:
+            "Create Journey"
+        }
     }
 
     private func finishCreation() {
@@ -76,9 +114,15 @@ struct ChooseJourneyKindView: View {
     @ObservedObject var draft: CreateJourneyDraft
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("What are you saving?")
-                .font(.headline)
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("What kind of Journey?")
+                    .font(.title2.weight(.semibold))
+
+                Text("Choose this first. You can name it next.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
 
             VStack(spacing: 12) {
                 ForEach(JourneyKind.allCases) { kind in
@@ -96,7 +140,7 @@ struct ChooseJourneyKindView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             PrimaryButton(title: "Continue", systemImage: "arrow.right") {
-                draft.step = .name
+                draft.step = draft.kind == .photo ? .template : .name
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 12)
@@ -116,8 +160,14 @@ struct ChooseJourneyKindView: View {
                     .frame(width: 42, height: 42)
                     .background(isSelected ? .white.opacity(0.16) : Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 8))
 
-                Text(kind.rawValue)
-                    .font(.headline)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(kind.rawValue)
+                        .font(.headline)
+
+                    Text(kindDescription(for: kind))
+                        .font(.footnote)
+                        .foregroundStyle(isSelected ? .white.opacity(0.78) : .secondary)
+                }
 
                 Spacer()
 
@@ -138,6 +188,17 @@ struct ChooseJourneyKindView: View {
         }
         .buttonStyle(.plain)
     }
+
+    private func kindDescription(for kind: JourneyKind) -> String {
+        switch kind {
+        case .photo:
+            "Take matching photos over time"
+        case .video:
+            "Record videos in one Journey"
+        case .voice:
+            "Save voice notes in one Journey"
+        }
+    }
 }
 
 struct CreateJourneyNameView: View {
@@ -149,10 +210,16 @@ struct CreateJourneyNameView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("Name this Journey")
-                        .font(.headline)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Name your \(draft.kind.rawValue) Journey")
+                            .font(.title2.weight(.semibold))
 
-                    TextField("Morning coffee", text: $draft.name)
+                        Text("Keep it short and easy to recognize.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    TextField(placeholder, text: $draft.name)
                         .font(.body)
                         .textFieldStyle(.roundedBorder)
                         .submitLabel(.next)
@@ -188,8 +255,8 @@ struct CreateJourneyNameView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 PrimaryButton(
-                    title: draft.kind == .photo ? "Choose Template" : "Save Journey",
-                    systemImage: draft.kind == .photo ? "square.grid.2x2" : "checkmark",
+                    title: draft.kind == .photo ? "Choose Ratio" : "Save Journey",
+                    systemImage: draft.kind == .photo ? "aspectratio" : "checkmark",
                     isDisabled: !draft.canContinueFromName
                 ) {
                     isNameFocused = false
@@ -204,9 +271,41 @@ struct CreateJourneyNameView: View {
 
     private func continueFromName() {
         if draft.kind == .photo {
-            draft.step = .template
+            draft.step = .ratio
         } else {
             onDone()
+        }
+    }
+
+    private var placeholder: String {
+        switch draft.kind {
+        case .photo:
+            photoPlaceholder
+        case .video:
+            "Workout videos"
+        case .voice:
+            "Daily voice notes"
+        }
+    }
+
+    private var photoPlaceholder: String {
+        switch draft.template {
+        case .baby:
+            "Baby's first year"
+        case .fitness:
+            "Fitness progress"
+        case .pet:
+            "Pet growth"
+        case .couple:
+            "Us together"
+        case .parents:
+            "Mom and Dad"
+        case .house:
+            "House project"
+        case .coffee:
+            "Travel photos"
+        case .custom:
+            "My Journey"
         }
     }
 }
@@ -220,19 +319,54 @@ struct ChooseTemplateView: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(JourneyTemplate.allCases) { template in
-                    templateButton(template)
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Choose a category")
+                        .font(.title2.weight(.semibold))
+
+                    Text("Pick what this photo Journey is about.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 4)
+
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(JourneyTemplate.allCases) { template in
+                        templateButton(template)
+                    }
+                }
+
+                if draft.template == .custom {
+                    HStack(spacing: 12) {
+                        Image(systemName: "folder.badge.plus")
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(.purple)
+                            .frame(width: 36, height: 36)
+                            .background(Color.purple.opacity(0.12), in: Circle())
+
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Create your own")
+                                .font(.subheadline.weight(.semibold))
+                            Text("Use this for anything, like a private album.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Spacer()
+                    }
+                    .padding(14)
+                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 8))
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 10)
+            .padding(.top, 12)
+            .padding(.bottom, 12)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            PrimaryButton(title: "Choose Ratio", systemImage: "aspectratio") {
-                draft.step = .ratio
+            PrimaryButton(title: "Continue", systemImage: "arrow.right") {
+                draft.step = .name
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 12)
@@ -254,11 +388,18 @@ struct ChooseTemplateView: View {
                     .padding(10)
                     .background(isSelected ? .white.opacity(0.14) : tint.opacity(0.12), in: Circle())
 
-                Text(template.rawValue)
+                Text(template.title)
                     .font(.subheadline.weight(.semibold))
+
+                if template == .custom {
+                    Text("Create your own")
+                        .font(.caption)
+                        .foregroundStyle(isSelected ? .white.opacity(0.78) : .secondary)
+                }
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 120, alignment: .center)
             .aspectRatio(1.42, contentMode: .fit)
+            .multilineTextAlignment(.center)
             .foregroundStyle(isSelected ? .white : .primary)
             .background(isSelected ? Color.black : tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
             .overlay {
@@ -287,7 +428,7 @@ private extension JourneyTemplate {
         case .house:
             Color.teal
         case .coffee:
-            Color.brown
+            Color.indigo
         case .custom:
             Color.purple
         }
@@ -468,7 +609,7 @@ struct CaptureAnchorStepView: View {
             onOverlayChanged: { overlay in
                 draft.overlaySettings = overlay
             }
-        ) { image in
+        ) { image, _ in
             draft.anchorImage = image
             draft.step = .overlay
         }
