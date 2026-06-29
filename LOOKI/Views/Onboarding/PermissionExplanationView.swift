@@ -12,7 +12,7 @@ struct PermissionExplanationView: View {
                 .symbolRenderingMode(.hierarchical)
 
             Text("LOOKI needs camera access")
-                .font(.largeTitle.bold())
+                .font(.title.bold())
 
             Text("Your photos stay on this iPhone. Camera access is only used to capture anchors and follow-up photos for your Journeys.")
                 .font(.body)
@@ -24,6 +24,7 @@ struct PermissionExplanationView: View {
             PrimaryButton(title: "Continue", systemImage: "checkmark", action: onContinue)
         }
         .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .onAppear {
             ReminderScheduler().requestAuthorization()
         }

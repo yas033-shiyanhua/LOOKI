@@ -58,6 +58,7 @@
 		A00100000000000000000022 /* Models/Quote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/Quote.swift; sourceTree = "<group>"; };
 		A00100000000000000000023 /* Services/QuoteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/QuoteService.swift; sourceTree = "<group>"; };
 		A00100000000000000000024 /* Resources/looki_quotes_approved_50.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Resources/looki_quotes_approved_50.json; sourceTree = "<group>"; };
+		A00100000000000000000025 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A00100000000000000000099 /* LOOKI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LOOKI.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -84,6 +85,7 @@
 			isa = PBXGroup;
 			children = (
 				A00100000000000000000001 /* LOOKIApp.swift */,
+				A00100000000000000000025 /* Info.plist */,
 				A00100000000000000000002 /* RootView.swift */,
 				A00100000000000000000003 /* Models/JourneyModels.swift */,
 				A00100000000000000000022 /* Models/Quote.swift */,
@@ -224,11 +226,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 883WYB5Y97;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = LOOKI;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
-				INFOPLIST_KEY_NSCameraUsageDescription = "LOOKI uses the camera to capture Journey photos.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "LOOKI can save exported timelapse videos to Photos later.";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LOOKI/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -250,11 +249,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 883WYB5Y97;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = LOOKI;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
-				INFOPLIST_KEY_NSCameraUsageDescription = "LOOKI uses the camera to capture Journey photos.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "LOOKI can save exported timelapse videos to Photos later.";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LOOKI/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

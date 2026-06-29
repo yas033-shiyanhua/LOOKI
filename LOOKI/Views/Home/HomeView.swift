@@ -14,7 +14,11 @@ struct HomeView: View {
                         if let latest = store.journeys.first {
                             Section {
                                 NavigationLink {
-                                    CaptureFlowView(journeyID: latest.id, mode: .continueJourney)
+                                    if latest.kind == .photo {
+                                        CaptureFlowView(journeyID: latest.id, mode: .continueJourney)
+                                    } else {
+                                        JourneyTimelineView(journeyID: latest.id)
+                                    }
                                 } label: {
                                     ContinueJourneyRow(journey: latest)
                                 }
@@ -31,8 +35,10 @@ struct HomeView: View {
                             }
                         }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .navigationTitle("LOOKI")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -53,8 +59,8 @@ struct HomeView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 22) {
             Spacer()
-                Text("No Journeys yet")
-                .font(.largeTitle.bold())
+            Text("No Journeys yet")
+                .font(.title.bold())
             Text("Start with one anchor photo. LOOKI will help you line up the next one later.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -62,6 +68,7 @@ struct HomeView: View {
             PrimaryButton(title: "Create Journey", systemImage: "plus", action: { isCreating = true })
         }
         .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
 
@@ -77,7 +84,7 @@ private struct ContinueJourneyRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Continue \(journey.name)")
                     .font(.headline)
-                Text("\(journey.captures.count) captures")
+                Text(journey.countLabel)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -91,15 +98,39 @@ private struct JourneyRow: View {
 
     var body: some View {
         HStack {
-            Image(systemName: journey.template.symbolName)
+            Image(systemName: journey.kind == .photo ? journey.template.symbolName : journey.kind.symbolName)
                 .foregroundStyle(.secondary)
                 .frame(width: 28)
             VStack(alignment: .leading) {
                 Text(journey.name)
-                Text("\(journey.aspectRatio.rawValue) · \(journey.captures.count) photos")
+                Text(journey.rowSubtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+        }
+    }
+}
+
+private extension Journey {
+    var countLabel: String {
+        switch kind {
+        case .photo:
+            "\(captures.count) photos"
+        case .video:
+            "\(captures.count) videos"
+        case .voice:
+            "\(captures.count) voice notes"
+        }
+    }
+
+    var rowSubtitle: String {
+        switch kind {
+        case .photo:
+            "\(aspectRatio.rawValue) · \(captures.count) photos"
+        case .video:
+            "Video · local"
+        case .voice:
+            "Voice · local"
         }
     }
 }

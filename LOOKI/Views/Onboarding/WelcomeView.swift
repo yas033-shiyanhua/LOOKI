@@ -19,7 +19,7 @@ struct WelcomeView: View {
 
             VStack(alignment: .leading, spacing: 18) {
                 Label("Create a Journey", systemImage: "plus.circle")
-                Label("Use an overlay guide", systemImage: "square.on.circle")
+                Label("Use a guide", systemImage: "square.on.circle")
                 Label("Capture the same frame later", systemImage: "camera.viewfinder")
             }
             .font(.headline)
@@ -30,6 +30,7 @@ struct WelcomeView: View {
             PrimaryButton(title: "Start", systemImage: "arrow.right", action: onContinue)
         }
         .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(Color(.systemBackground))
     }
 }

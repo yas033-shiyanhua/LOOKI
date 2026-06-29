@@ -39,11 +39,24 @@ final class JourneyStore: ObservableObject {
         let anchor = JourneyCapture(id: captureID, imageFileName: imageFileName, isAnchor: true)
         let journey = Journey(
             id: journeyID,
+            kind: .photo,
             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
             template: template,
             aspectRatio: aspectRatio,
             overlaySettings: overlaySettings,
             captures: [anchor]
+        )
+        journeys.insert(journey, at: 0)
+        try save()
+        return journey
+    }
+
+    func createJourney(name: String, kind: JourneyKind) throws -> Journey {
+        let journey = Journey(
+            kind: kind,
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
+            template: .custom,
+            aspectRatio: .threeFour
         )
         journeys.insert(journey, at: 0)
         try save()

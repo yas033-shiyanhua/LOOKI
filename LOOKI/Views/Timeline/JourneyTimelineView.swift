@@ -27,8 +27,11 @@ struct JourneyTimelineView: View {
         List {
             continueSection(journey)
             timelineSection(journey)
-            exportSection(journey)
+            if journey.kind == .photo {
+                saveVideoSection(journey)
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .navigationTitle(journey.name)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -53,47 +56,60 @@ struct JourneyTimelineView: View {
 
     private func continueSection(_ journey: Journey) -> some View {
         Section {
-            NavigationLink {
-                CaptureFlowView(journeyID: journey.id, mode: .continueJourney)
-            } label: {
-                Label("Continue Journey", systemImage: "camera.viewfinder")
+            if journey.kind == .photo {
+                NavigationLink {
+                    CaptureFlowView(journeyID: journey.id, mode: .continueJourney)
+                } label: {
+                    Label("Continue Journey", systemImage: "camera.viewfinder")
+                        .font(.headline)
+                }
+            } else {
+                Label(journey.kind == .video ? "Record Video" : "Record Voice", systemImage: journey.kind.symbolName)
                     .font(.headline)
+                Text(journey.kind == .video ? "Video recording is next." : "Voice recording is next.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
         }
     }
 
     private func timelineSection(_ journey: Journey) -> some View {
         Section("Timeline") {
-            ForEach(journey.sortedCaptures) { capture in
-                CaptureTimelineRow(journey: journey, capture: capture)
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        if !capture.isAnchor {
-                            Button(role: .destructive) {
-                                captureToDelete = capture
-                                showDeleteConfirmation = true
-                            } label: {
-                                Label("Delete", systemImage: "trash")
+            if journey.sortedCaptures.isEmpty {
+                Text("Nothing saved yet.")
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(journey.sortedCaptures) { capture in
+                    CaptureTimelineRow(journey: journey, capture: capture)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            if !capture.isAnchor {
+                                Button(role: .destructive) {
+                                    captureToDelete = capture
+                                    showDeleteConfirmation = true
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
                             }
                         }
-                    }
+                }
             }
         }
     }
 
-    private func exportSection(_ journey: Journey) -> some View {
+    private func saveVideoSection(_ journey: Journey) -> some View {
         let canExport = journey.captures.count >= 2
         let imageURLs = journey.sortedCaptures.compactMap { store.imageURL(for: $0) }
-        let footer = canExport ? "Preview speed before saving or sharing." : "Add at least two captures to export a video."
+        let footer = canExport ? "Preview before saving or sharing." : "Add at least two photos to make a video."
 
         return Section {
             NavigationLink {
-                ExportPreviewView(
+                SaveVideoPreviewView(
                     imageURLs: imageURLs,
                     aspectRatio: journey.aspectRatio,
                     journeyName: journey.name
                 )
             } label: {
-                Label("Make Video", systemImage: "film")
+                Label("Save Video", systemImage: "film")
             }
             .disabled(!canExport)
         } footer: {
@@ -102,7 +118,7 @@ struct JourneyTimelineView: View {
     }
 }
 
-private struct ExportPreviewView: View {
+private struct SaveVideoPreviewView: View {
     let imageURLs: [URL]
     let aspectRatio: JourneyAspectRatio
     let journeyName: String
@@ -112,11 +128,14 @@ private struct ExportPreviewView: View {
     @State private var previewURL: URL?
     @State private var player: AVPlayer?
     @State private var isGenerating = false
-    @State private var exportMessage: String?
-    @State private var showExportOptions = false
+    @State private var saveMessage: String?
     @State private var showShareSheet = false
     @State private var shareURL: URL?
     @State private var currentQuote: Quote?
+    @State private var includeMusic = false
+    @State private var includeVoice = false
+    @State private var includeCaptions = false
+    @State private var includeTimestamp = false
 
     private let quoteService = QuoteService()
 
@@ -128,16 +147,16 @@ private struct ExportPreviewView: View {
         Double(imageURLs.count) * secondsPerPhoto
     }
 
-    private var isShowingExportMessage: Binding<Bool> {
+    private var isShowingSaveMessage: Binding<Bool> {
         Binding(
-            get: { exportMessage != nil },
-            set: { if !$0 { exportMessage = nil } }
+            get: { saveMessage != nil },
+            set: { if !$0 { saveMessage = nil } }
         )
     }
 
     var body: some View {
         List {
-            Section {
+            Section("Preview") {
                 ZStack {
                     if let player {
                         VideoPlayer(player: player)
@@ -149,8 +168,36 @@ private struct ExportPreviewView: View {
                 .listRowInsets(EdgeInsets())
             }
 
-            Section("Speed") {
-                Picker("Photo Duration", selection: $selectedSpeed) {
+            Section("Edit") {
+                VideoEditToggleRow(
+                    title: "Music",
+                    systemImage: "music.note",
+                    isOn: $includeMusic,
+                    detail: "Add music before saving."
+                )
+
+                VideoEditToggleRow(
+                    title: "Voice",
+                    systemImage: "waveform",
+                    isOn: $includeVoice,
+                    detail: "Add a voice note before saving."
+                )
+
+                VideoEditToggleRow(
+                    title: "Captions",
+                    systemImage: "captions.bubble",
+                    isOn: $includeCaptions,
+                    detail: "Add simple captions before saving."
+                )
+
+                VideoEditToggleRow(
+                    title: "Timestamp",
+                    systemImage: "calendar",
+                    isOn: $includeTimestamp,
+                    detail: "Show dates on the video."
+                )
+
+                Picker("Photo Speed", selection: $selectedSpeed) {
                     ForEach(TimelapseSpeedOption.allCases) { option in
                         Text(option.title).tag(option)
                     }
@@ -161,6 +208,8 @@ private struct ExportPreviewView: View {
                         Text("\(formatted(customSeconds)) sec per photo")
                     }
                 }
+
+                LabeledContent("Video Quality", value: "Good")
 
                 Text("\(imageURLs.count) photos x \(formatted(secondsPerPhoto)) sec = \(formatted(estimatedLength)) sec video")
                     .font(.subheadline)
@@ -181,24 +230,35 @@ private struct ExportPreviewView: View {
                 }
             }
 
-            Section {
+            Section("Save") {
                 Button {
                     regeneratePreview()
                 } label: {
-                    Label(isGenerating ? "Generating Preview..." : "Regenerate Preview", systemImage: "arrow.clockwise")
+                    Label(isGenerating ? "Making Preview..." : "Update Preview", systemImage: "arrow.clockwise")
                 }
                 .disabled(isGenerating)
 
                 Button {
-                    showExportOptions = true
+                    if let previewURL {
+                        saveVideoToPhotos(previewURL)
+                    }
                 } label: {
-                    Label("Download / Share", systemImage: "square.and.arrow.up")
+                    Label("Save to Photos", systemImage: "square.and.arrow.down")
                         .font(.headline)
+                }
+                .disabled(previewURL == nil || isGenerating)
+
+                Button {
+                    shareURL = previewURL
+                    showShareSheet = true
+                } label: {
+                    Label("Share", systemImage: "square.and.arrow.up")
                 }
                 .disabled(previewURL == nil || isGenerating)
             }
         }
-        .navigationTitle("Export Preview")
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .navigationTitle("Preview")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: previewGenerationID) {
             await generatePreview()
@@ -206,24 +266,10 @@ private struct ExportPreviewView: View {
         .task(id: isGenerating) {
             await rotateQuotesWhileGenerating()
         }
-        .alert("Timelapse", isPresented: isShowingExportMessage) {
-            Button("OK") { exportMessage = nil }
+        .alert("Video", isPresented: isShowingSaveMessage) {
+            Button("OK") { saveMessage = nil }
         } message: {
-            Text(exportMessage ?? "")
-        }
-        .confirmationDialog("Download / Share", isPresented: $showExportOptions) {
-            Button("Save to Photos") {
-                if let previewURL {
-                    saveExportedVideoToPhotos(previewURL)
-                }
-            }
-
-            Button("Share") {
-                shareURL = previewURL
-                showShareSheet = true
-            }
-
-            Button("Cancel", role: .cancel) {}
+            Text(saveMessage ?? "")
         }
         .sheet(isPresented: $showShareSheet) {
             if let shareURL {
@@ -260,7 +306,7 @@ private struct ExportPreviewView: View {
             player = AVPlayer(url: outputURL)
             isGenerating = false
         } catch {
-            exportMessage = "LOOKI could not generate this preview."
+            saveMessage = "LOOKI could not make this preview."
             isGenerating = false
         }
     }
@@ -276,22 +322,22 @@ private struct ExportPreviewView: View {
         }
     }
 
-    private func saveExportedVideoToPhotos(_ url: URL) {
+    private func saveVideoToPhotos(_ url: URL) {
         Task {
             do {
-                try await saveVideoToPhotos(url)
+                try await writeVideoToPhotos(url)
                 await MainActor.run {
-                    exportMessage = "Saved to Photos."
+                    saveMessage = "Saved to Photos."
                 }
             } catch {
                 await MainActor.run {
-                    exportMessage = "LOOKI could not save this video to Photos."
+                    saveMessage = "LOOKI could not save this video to Photos."
                 }
             }
         }
     }
 
-    private func saveVideoToPhotos(_ url: URL) async throws {
+    private func writeVideoToPhotos(_ url: URL) async throws {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
             throw CocoaError(.userCancelled)
@@ -303,6 +349,29 @@ private struct ExportPreviewView: View {
 
     private func formatted(_ value: Double) -> String {
         value.formatted(.number.precision(.fractionLength(value.truncatingRemainder(dividingBy: 1) == 0 ? 0 : 1)))
+    }
+}
+
+private struct VideoEditToggleRow: View {
+    let title: String
+    let systemImage: String
+    @Binding var isOn: Bool
+    var detail: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: $isOn) {
+                Label(title, systemImage: systemImage)
+            }
+
+            if isOn {
+                Text(detail)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 30)
+            }
+        }
+        .padding(.vertical, 2)
     }
 }
 
