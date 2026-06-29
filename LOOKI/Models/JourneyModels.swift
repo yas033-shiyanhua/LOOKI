@@ -1,0 +1,186 @@
+import CoreGraphics
+import Foundation
+
+enum JourneyTemplate: String, CaseIterable, Codable, Identifiable {
+    case baby = "Baby"
+    case fitness = "Fitness"
+    case pet = "Pet"
+    case couple = "Couple"
+    case parents = "Parents"
+    case house = "House"
+    case coffee = "Coffee"
+    case custom = "Custom"
+
+    var id: String { rawValue }
+
+    var symbolName: String {
+        switch self {
+        case .baby: "figure.and.child.holdinghands"
+        case .fitness: "figure.strengthtraining.traditional"
+        case .pet: "pawprint"
+        case .couple: "heart"
+        case .parents: "person.2"
+        case .house: "house"
+        case .coffee: "cup.and.saucer"
+        case .custom: "square.and.pencil"
+        }
+    }
+}
+
+enum JourneyAspectRatio: String, CaseIterable, Codable, Identifiable {
+    case square = "1:1"
+    case fourThree = "4:3"
+    case threeFour = "3:4"
+    case sixteenNine = "16:9"
+    case nineSixteen = "9:16"
+    case fourFive = "4:5"
+    case free = "Free"
+
+    var id: String { rawValue }
+
+    var value: CGFloat? {
+        switch self {
+        case .square: 1
+        case .fourThree: 4.0 / 3.0
+        case .threeFour: 3.0 / 4.0
+        case .sixteenNine: 16.0 / 9.0
+        case .nineSixteen: 9.0 / 16.0
+        case .fourFive: 4.0 / 5.0
+        case .free: nil
+        }
+    }
+}
+
+enum OverlayGuideType: String, CaseIterable, Codable, Identifiable {
+    case fullBody = "Full Body"
+    case halfBody = "Half Body"
+    case head = "Head"
+
+    var id: String { rawValue }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let rawValue = try container.decode(String.self)
+
+        switch rawValue {
+        case Self.fullBody.rawValue, "Rectangle", "Body", "Custom":
+            self = .fullBody
+        case Self.halfBody.rawValue:
+            self = .halfBody
+        case Self.head.rawValue, "Circle":
+            self = .head
+        default:
+            self = .fullBody
+        }
+    }
+}
+
+struct NormalizedPoint: Codable, Hashable {
+    var x: Double
+    var y: Double
+
+    static let center = NormalizedPoint(x: 0.5, y: 0.5)
+}
+
+struct NormalizedSize: Codable, Hashable {
+    var width: Double
+    var height: Double
+
+    static let standard = NormalizedSize(width: 0.18, height: 0.25)
+}
+
+struct OverlaySettings: Codable, Hashable {
+    var type: OverlayGuideType
+    var opacity: Double
+    var position: NormalizedPoint
+    var size: NormalizedSize
+    var rotation: Double
+
+    static let standard = OverlaySettings(
+        type: .fullBody,
+        opacity: 0.35,
+        position: .center,
+        size: .standard,
+        rotation: 0
+    )
+}
+
+enum ReminderCadence: String, CaseIterable, Codable, Identifiable {
+    case everyDay = "Every day"
+    case weekdays = "Weekdays"
+    case weekends = "Weekends"
+    case customDays = "Custom days"
+
+    var id: String { rawValue }
+}
+
+struct ReminderSettings: Codable, Hashable {
+    var isEnabled: Bool
+    var cadence: ReminderCadence
+    var customWeekdays: Set<Int>
+    var hour: Int
+    var minute: Int
+
+    static let standard = ReminderSettings(
+        isEnabled: false,
+        cadence: .everyDay,
+        customWeekdays: [2, 3, 4, 5, 6],
+        hour: 9,
+        minute: 0
+    )
+}
+
+struct JourneyCapture: Identifiable, Codable, Hashable {
+    var id: UUID
+    var date: Date
+    var imageFileName: String?
+    var isAnchor: Bool
+    var note: String?
+
+    init(id: UUID = UUID(), date: Date = Date(), imageFileName: String? = nil, isAnchor: Bool, note: String? = nil) {
+        self.id = id
+        self.date = date
+        self.imageFileName = imageFileName
+        self.isAnchor = isAnchor
+        self.note = note
+    }
+}
+
+struct Journey: Identifiable, Codable, Hashable {
+    var id: UUID
+    var name: String
+    var template: JourneyTemplate
+    var aspectRatio: JourneyAspectRatio
+    var createdAt: Date
+    var reminderSettings: ReminderSettings
+    var overlaySettings: OverlaySettings
+    var captures: [JourneyCapture]
+
+    init(
+        id: UUID = UUID(),
+        name: String,
+        template: JourneyTemplate,
+        aspectRatio: JourneyAspectRatio,
+        createdAt: Date = Date(),
+        reminderSettings: ReminderSettings = .standard,
+        overlaySettings: OverlaySettings = .standard,
+        captures: [JourneyCapture] = []
+    ) {
+        self.id = id
+        self.name = name
+        self.template = template
+        self.aspectRatio = aspectRatio
+        self.createdAt = createdAt
+        self.reminderSettings = reminderSettings
+        self.overlaySettings = overlaySettings
+        self.captures = captures
+    }
+
+    var anchorCapture: JourneyCapture? {
+        captures.first(where: \.isAnchor)
+    }
+
+    var sortedCaptures: [JourneyCapture] {
+        captures.sorted { $0.date < $1.date }
+    }
+}

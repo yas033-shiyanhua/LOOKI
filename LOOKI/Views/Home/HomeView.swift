@@ -1,0 +1,105 @@
+import SwiftUI
+
+struct HomeView: View {
+    @EnvironmentObject private var store: JourneyStore
+    @State private var isCreating = false
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if store.journeys.isEmpty {
+                    emptyState
+                } else {
+                    List {
+                        if let latest = store.journeys.first {
+                            Section {
+                                NavigationLink {
+                                    CaptureFlowView(journeyID: latest.id, mode: .continueJourney)
+                                } label: {
+                                    ContinueJourneyRow(journey: latest)
+                                }
+                            }
+                        }
+
+                        Section("Journeys") {
+                            ForEach(store.journeys) { journey in
+                                NavigationLink {
+                                    JourneyTimelineView(journeyID: journey.id)
+                                } label: {
+                                    JourneyRow(journey: journey)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("LOOKI")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isCreating = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel("Create Journey")
+                }
+            }
+            .fullScreenCover(isPresented: $isCreating) {
+                CreateJourneyFlowView()
+            }
+        }
+    }
+
+    private var emptyState: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            Spacer()
+                Text("No Journeys yet")
+                .font(.largeTitle.bold())
+            Text("Start with one anchor photo. LOOKI will help you line up the next one later.")
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            PrimaryButton(title: "Create Journey", systemImage: "plus", action: { isCreating = true })
+        }
+        .padding(24)
+    }
+}
+
+private struct ContinueJourneyRow: View {
+    let journey: Journey
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: journey.template.symbolName)
+                .frame(width: 42, height: 42)
+                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 8))
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Continue \(journey.name)")
+                    .font(.headline)
+                Text("\(journey.captures.count) captures")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+}
+
+private struct JourneyRow: View {
+    let journey: Journey
+
+    var body: some View {
+        HStack {
+            Image(systemName: journey.template.symbolName)
+                .foregroundStyle(.secondary)
+                .frame(width: 28)
+            VStack(alignment: .leading) {
+                Text(journey.name)
+                Text("\(journey.aspectRatio.rawValue) · \(journey.captures.count) photos")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}

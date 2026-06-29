@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+
+# Build products
+build/
+DerivedData/
+
+# Swift Package Manager
+.build/
+Package.resolved
+
+# App archives and distribution artifacts
+*.xcarchive
+*.ipa
+
+# Local environment files
+.env
+.env.*

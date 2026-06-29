@@ -1,0 +1,412 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B00100000000000000000001 /* LOOKIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000001 /* LOOKIApp.swift */; };
+		B00100000000000000000002 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000002 /* RootView.swift */; };
+		B00100000000000000000003 /* Models/JourneyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000003 /* Models/JourneyModels.swift */; };
+		B00100000000000000000004 /* Services/ImageFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000004 /* Services/ImageFileStore.swift */; };
+		B00100000000000000000005 /* Services/JourneyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000005 /* Services/JourneyStore.swift */; };
+		B00100000000000000000006 /* Services/CameraManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000006 /* Services/CameraManager.swift */; };
+		B00100000000000000000007 /* Services/ReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000007 /* Services/ReminderScheduler.swift */; };
+		B00100000000000000000008 /* Services/TimelapseExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000008 /* Services/TimelapseExporter.swift */; };
+		B00100000000000000000009 /* ViewModels/CreateJourneyDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000009 /* ViewModels/CreateJourneyDraft.swift */; };
+		B00100000000000000000010 /* Views/Components/PrimaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000010 /* Views/Components/PrimaryButton.swift */; };
+		B00100000000000000000011 /* Views/Components/RatioFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000011 /* Views/Components/RatioFrame.swift */; };
+		B00100000000000000000012 /* Views/Components/PhotoImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000012 /* Views/Components/PhotoImageView.swift */; };
+		B00100000000000000000013 /* Views/Components/OverlayGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000013 /* Views/Components/OverlayGuideView.swift */; };
+		B00100000000000000000014 /* Views/Onboarding/WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000014 /* Views/Onboarding/WelcomeView.swift */; };
+		B00100000000000000000015 /* Views/Onboarding/PermissionExplanationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000015 /* Views/Onboarding/PermissionExplanationView.swift */; };
+		B00100000000000000000016 /* Views/Home/HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000016 /* Views/Home/HomeView.swift */; };
+		B00100000000000000000017 /* Views/Create/CreateJourneyFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000017 /* Views/Create/CreateJourneyFlowView.swift */; };
+		B00100000000000000000018 /* Views/Camera/CameraPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000018 /* Views/Camera/CameraPreview.swift */; };
+		B00100000000000000000019 /* Views/Camera/CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000019 /* Views/Camera/CaptureView.swift */; };
+		B00100000000000000000020 /* Views/Timeline/JourneyTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000020 /* Views/Timeline/JourneyTimelineView.swift */; };
+		B00100000000000000000021 /* Views/Settings/JourneySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000021 /* Views/Settings/JourneySettingsView.swift */; };
+		B00100000000000000000022 /* Models/Quote.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000022 /* Models/Quote.swift */; };
+		B00100000000000000000023 /* Services/QuoteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000023 /* Services/QuoteService.swift */; };
+		B00100000000000000000024 /* Resources/looki_quotes_approved_50.json in Resources */ = {isa = PBXBuildFile; fileRef = A00100000000000000000024 /* Resources/looki_quotes_approved_50.json */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A00100000000000000000001 /* LOOKIApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LOOKIApp.swift; sourceTree = "<group>"; };
+		A00100000000000000000002 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		A00100000000000000000003 /* Models/JourneyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/JourneyModels.swift; sourceTree = "<group>"; };
+		A00100000000000000000004 /* Services/ImageFileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/ImageFileStore.swift; sourceTree = "<group>"; };
+		A00100000000000000000005 /* Services/JourneyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/JourneyStore.swift; sourceTree = "<group>"; };
+		A00100000000000000000006 /* Services/CameraManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/CameraManager.swift; sourceTree = "<group>"; };
+		A00100000000000000000007 /* Services/ReminderScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/ReminderScheduler.swift; sourceTree = "<group>"; };
+		A00100000000000000000008 /* Services/TimelapseExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/TimelapseExporter.swift; sourceTree = "<group>"; };
+		A00100000000000000000009 /* ViewModels/CreateJourneyDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModels/CreateJourneyDraft.swift; sourceTree = "<group>"; };
+		A00100000000000000000010 /* Views/Components/PrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Components/PrimaryButton.swift; sourceTree = "<group>"; };
+		A00100000000000000000011 /* Views/Components/RatioFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Components/RatioFrame.swift; sourceTree = "<group>"; };
+		A00100000000000000000012 /* Views/Components/PhotoImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Components/PhotoImageView.swift; sourceTree = "<group>"; };
+		A00100000000000000000013 /* Views/Components/OverlayGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Components/OverlayGuideView.swift; sourceTree = "<group>"; };
+		A00100000000000000000014 /* Views/Onboarding/WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Onboarding/WelcomeView.swift; sourceTree = "<group>"; };
+		A00100000000000000000015 /* Views/Onboarding/PermissionExplanationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Onboarding/PermissionExplanationView.swift; sourceTree = "<group>"; };
+		A00100000000000000000016 /* Views/Home/HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Home/HomeView.swift; sourceTree = "<group>"; };
+		A00100000000000000000017 /* Views/Create/CreateJourneyFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Create/CreateJourneyFlowView.swift; sourceTree = "<group>"; };
+		A00100000000000000000018 /* Views/Camera/CameraPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Camera/CameraPreview.swift; sourceTree = "<group>"; };
+		A00100000000000000000019 /* Views/Camera/CaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Camera/CaptureView.swift; sourceTree = "<group>"; };
+		A00100000000000000000020 /* Views/Timeline/JourneyTimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Timeline/JourneyTimelineView.swift; sourceTree = "<group>"; };
+		A00100000000000000000021 /* Views/Settings/JourneySettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Settings/JourneySettingsView.swift; sourceTree = "<group>"; };
+		A00100000000000000000022 /* Models/Quote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/Quote.swift; sourceTree = "<group>"; };
+		A00100000000000000000023 /* Services/QuoteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/QuoteService.swift; sourceTree = "<group>"; };
+		A00100000000000000000024 /* Resources/looki_quotes_approved_50.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Resources/looki_quotes_approved_50.json; sourceTree = "<group>"; };
+		A00100000000000000000099 /* LOOKI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LOOKI.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C00100000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		D00100000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				D00100000000000000000002 /* LOOKI */,
+				D00100000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D00100000000000000000002 /* LOOKI */ = {
+			isa = PBXGroup;
+			children = (
+				A00100000000000000000001 /* LOOKIApp.swift */,
+				A00100000000000000000002 /* RootView.swift */,
+				A00100000000000000000003 /* Models/JourneyModels.swift */,
+				A00100000000000000000022 /* Models/Quote.swift */,
+				A00100000000000000000004 /* Services/ImageFileStore.swift */,
+				A00100000000000000000005 /* Services/JourneyStore.swift */,
+				A00100000000000000000006 /* Services/CameraManager.swift */,
+				A00100000000000000000007 /* Services/ReminderScheduler.swift */,
+				A00100000000000000000008 /* Services/TimelapseExporter.swift */,
+				A00100000000000000000023 /* Services/QuoteService.swift */,
+				A00100000000000000000009 /* ViewModels/CreateJourneyDraft.swift */,
+				A00100000000000000000010 /* Views/Components/PrimaryButton.swift */,
+				A00100000000000000000011 /* Views/Components/RatioFrame.swift */,
+				A00100000000000000000012 /* Views/Components/PhotoImageView.swift */,
+				A00100000000000000000013 /* Views/Components/OverlayGuideView.swift */,
+				A00100000000000000000014 /* Views/Onboarding/WelcomeView.swift */,
+				A00100000000000000000015 /* Views/Onboarding/PermissionExplanationView.swift */,
+				A00100000000000000000016 /* Views/Home/HomeView.swift */,
+				A00100000000000000000017 /* Views/Create/CreateJourneyFlowView.swift */,
+				A00100000000000000000018 /* Views/Camera/CameraPreview.swift */,
+				A00100000000000000000019 /* Views/Camera/CaptureView.swift */,
+				A00100000000000000000020 /* Views/Timeline/JourneyTimelineView.swift */,
+				A00100000000000000000021 /* Views/Settings/JourneySettingsView.swift */,
+				A00100000000000000000024 /* Resources/looki_quotes_approved_50.json */,
+			);
+			path = LOOKI;
+			sourceTree = "<group>";
+		};
+		D00100000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A00100000000000000000099 /* LOOKI.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E00100000000000000000001 /* LOOKI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F00100000000000000000003 /* Build configuration list for PBXNativeTarget "LOOKI" */;
+			buildPhases = (
+				C00100000000000000000002 /* Sources */,
+				C00100000000000000000001 /* Frameworks */,
+				C00100000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LOOKI;
+			productName = LOOKI;
+			productReference = A00100000000000000000099 /* LOOKI.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E00100000000000000000002 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 2660;
+				TargetAttributes = {
+					E00100000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = F00100000000000000000001 /* Build configuration list for PBXProject "LOOKI" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = D00100000000000000000001;
+			productRefGroup = D00100000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E00100000000000000000001 /* LOOKI */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C00100000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00100000000000000000024 /* Resources/looki_quotes_approved_50.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C00100000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00100000000000000000001 /* LOOKIApp.swift in Sources */,
+				B00100000000000000000002 /* RootView.swift in Sources */,
+				B00100000000000000000003 /* Models/JourneyModels.swift in Sources */,
+				B00100000000000000000022 /* Models/Quote.swift in Sources */,
+				B00100000000000000000004 /* Services/ImageFileStore.swift in Sources */,
+				B00100000000000000000005 /* Services/JourneyStore.swift in Sources */,
+				B00100000000000000000006 /* Services/CameraManager.swift in Sources */,
+				B00100000000000000000007 /* Services/ReminderScheduler.swift in Sources */,
+				B00100000000000000000008 /* Services/TimelapseExporter.swift in Sources */,
+				B00100000000000000000023 /* Services/QuoteService.swift in Sources */,
+				B00100000000000000000009 /* ViewModels/CreateJourneyDraft.swift in Sources */,
+				B00100000000000000000010 /* Views/Components/PrimaryButton.swift in Sources */,
+				B00100000000000000000011 /* Views/Components/RatioFrame.swift in Sources */,
+				B00100000000000000000012 /* Views/Components/PhotoImageView.swift in Sources */,
+				B00100000000000000000013 /* Views/Components/OverlayGuideView.swift in Sources */,
+				B00100000000000000000014 /* Views/Onboarding/WelcomeView.swift in Sources */,
+				B00100000000000000000015 /* Views/Onboarding/PermissionExplanationView.swift in Sources */,
+				B00100000000000000000016 /* Views/Home/HomeView.swift in Sources */,
+				B00100000000000000000017 /* Views/Create/CreateJourneyFlowView.swift in Sources */,
+				B00100000000000000000018 /* Views/Camera/CameraPreview.swift in Sources */,
+				B00100000000000000000019 /* Views/Camera/CaptureView.swift in Sources */,
+				B00100000000000000000020 /* Views/Timeline/JourneyTimelineView.swift in Sources */,
+				B00100000000000000000021 /* Views/Settings/JourneySettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		F00100000000000000000004 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 883WYB5Y97;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = LOOKI;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_NSCameraUsageDescription = "LOOKI uses the camera to capture Journey photos.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "LOOKI can save exported timelapse videos to Photos later.";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yanhuashi.looki;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		F00100000000000000000005 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 883WYB5Y97;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = LOOKI;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_NSCameraUsageDescription = "LOOKI uses the camera to capture Journey photos.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "LOOKI can save exported timelapse videos to Photos later.";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yanhuashi.looki;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		F00100000000000000000006 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		F00100000000000000000007 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F00100000000000000000001 /* Build configuration list for PBXProject "LOOKI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F00100000000000000000006 /* Debug */,
+				F00100000000000000000007 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F00100000000000000000003 /* Build configuration list for PBXNativeTarget "LOOKI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F00100000000000000000004 /* Debug */,
+				F00100000000000000000005 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E00100000000000000000002 /* Project object */;
+}
